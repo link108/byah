@@ -1,0 +1,188 @@
+---
+import Figure from "../Figure.astro";
+---
+
+<Figure
+  title="The incompleteness ladder"
+  interactive
+  caption="Patch the gap and a new one shows up one rung down. Gödel's result is that this never terminates: no consistent, effectively specified system strong enough for arithmetic ever reaches every arithmetic truth."
+>
+  <div class="ladder" data-ladder>
+    <ol class="ladder__rungs" data-rungs aria-live="polite">
+      <li class="rung">
+        <div class="rung__system"><code>F</code><span>your axioms + rules of inference</span></div>
+        <div class="rung__gap"><code>G₁</code> true, but <code>F</code> can't prove it</div>
+      </li>
+    </ol>
+    <div class="ladder__controls">
+      <button type="button" data-add>Add G₁ as a new axiom</button>
+      <button type="button" class="ladder__reset" data-reset hidden>Start over</button>
+      <span class="ladder__count" data-count></span>
+    </div>
+  </div>
+</Figure>
+
+<script>
+  const SUBSCRIPTS = "₀₁₂₃₄₅₆₇₈₉";
+  const sub = (n: number) =>
+    String(n)
+      .split("")
+      .map((d) => SUBSCRIPTS[Number(d)])
+      .join("");
+
+  // Show at most this many rungs; older ones collapse into a "⋮" row.
+  const VISIBLE_RUNGS = 4;
+
+  function systemName(added: number): string {
+    if (added === 0) return "F";
+    if (added <= 2) {
+      return ["F", ...Array.from({ length: added }, (_, i) => `G${sub(i + 1)}`)].join(" + ");
+    }
+    return `F + G₁ + … + G${sub(added)}`;
+  }
+
+  function rungHtml(added: number, patched: boolean): string {
+    const name = systemName(added);
+    const next = `G${sub(added + 1)}`;
+    const label = added === 0 ? "your axioms + rules of inference" : "a stronger system";
+    const gap = patched
+      ? `<code>${next}</code> added as an axiom ↓`
+      : `<code>${next}</code> true, but this system can't prove it`;
+    return `
+      <div class="rung__system"><code>${name}</code><span>${label}</span></div>
+      <div class="rung__gap">${gap}</div>`;
+  }
+
+  function render(root: HTMLElement, added: number) {
+    const rungs = root.querySelector<HTMLOListElement>("[data-rungs]")!;
+    const addButton = root.querySelector<HTMLButtonElement>("[data-add]")!;
+    const resetButton = root.querySelector<HTMLButtonElement>("[data-reset]")!;
+    const count = root.querySelector<HTMLElement>("[data-count]")!;
+
+    const first = Math.max(0, added - (VISIBLE_RUNGS - 1));
+    const items: string[] = [];
+    if (first > 0) {
+      items.push(`<li class="rung rung--elided">⋮ ${first} earlier rung${first === 1 ? "" : "s"}</li>`);
+    }
+    for (let i = first; i <= added; i++) {
+      const patched = i < added;
+      items.push(
+        `<li class="rung ${patched ? "rung--patched" : "rung--current"}">${rungHtml(i, patched)}</li>`
+      );
+    }
+    rungs.innerHTML = items.join("");
+
+    addButton.textContent =
+      added < 5 ? `Add G${sub(added + 1)} as a new axiom` : `Keep going (G${sub(added + 1)})`;
+    resetButton.hidden = added === 0;
+    count.textContent =
+      added === 0
+        ? ""
+        : `${added} axiom${added === 1 ? "" : "s"} added · unprovable truths left: still at least one`;
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-ladder]")) {
+    let added = 0;
+    root.querySelector("[data-add]")!.addEventListener("click", () => render(root, ++added));
+    root.querySelector("[data-reset]")!.addEventListener("click", () => render(root, (added = 0)));
+  }
+</script>
+
+<style>
+  .ladder__rungs {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.85rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .ladder__rungs :global(.rung) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: stretch;
+  }
+
+  .ladder__rungs :global(.rung__system),
+  .ladder__rungs :global(.rung__gap) {
+    padding: 0.5rem 0.65rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+  }
+
+  .ladder__rungs :global(.rung__system) {
+    border: 1px solid var(--fg);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ladder__rungs :global(.rung__system span) {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .ladder__rungs :global(.rung__gap) {
+    border: 1px dashed var(--accent);
+    color: var(--fg);
+  }
+
+  .ladder__rungs :global(.rung__gap code) {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* A gap that's since been absorbed as an axiom in the next rung down. */
+  .ladder__rungs :global(.rung--patched .rung__gap) {
+    border-style: solid;
+    border-color: var(--border);
+    color: var(--muted);
+  }
+
+  .ladder__rungs :global(.rung--patched .rung__gap code) {
+    color: var(--muted);
+  }
+
+  .ladder__rungs :global(.rung--elided) {
+    display: block;
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding-left: 0.65rem;
+  }
+
+  .ladder__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .ladder__controls button {
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 4px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .ladder__controls .ladder__reset {
+    background: transparent;
+    color: var(--fg);
+    border-color: var(--border);
+  }
+
+  .ladder__count {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 520px) {
+    .ladder__rungs :global(.rung) {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

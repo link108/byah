@@ -1,0 +1,262 @@
+---
+import Figure from "../Figure.astro";
+
+// One argument form, three sets of meanings. The point of the figure is that
+// the verdict depends only on the form, never on which meanings are plugged in.
+const themes = [
+  {
+    id: "socrates",
+    label: "Socrates",
+    A: "humans",
+    a: "human",
+    B: "mortal",
+    x: "Socrates",
+    xB: "my cat",
+    counterexample: "My cat is mortal and isn't human."
+  },
+  {
+    id: "primes",
+    label: "Numbers",
+    A: "primes bigger than 2",
+    a: "a prime bigger than 2",
+    B: "odd",
+    x: "7",
+    xB: "9",
+    counterexample: "9 is odd and isn't prime."
+  },
+  {
+    id: "nonsense",
+    label: "Nonsense words",
+    A: "glorps",
+    a: "a glorp",
+    B: "zindy",
+    x: "Fred",
+    xB: "Fred",
+    counterexample: null
+  }
+];
+
+const forms = {
+  valid: {
+    label: "Valid form",
+    abstract: ["All A are B", "x is A", "So x is B"],
+    verdict: "Valid. If the premises are true, the conclusion has to be, whatever the words mean."
+  },
+  invalid: {
+    label: "Invalid form",
+    abstract: ["All A are B", "x is B", "So x is A"],
+    verdict: "Invalid. The premises can all be true while the conclusion is false, whatever the words mean."
+  }
+};
+---
+
+<Figure
+  title="Validity doesn't care what the words mean"
+  interactive
+  caption="Logic judges the shape of an argument, not its subject. Swap in any meanings you like and the verdict doesn't change. That's what makes it logic."
+>
+  <div
+    class="valid-form"
+    data-valid-form
+    data-themes={JSON.stringify(themes)}
+    data-forms={JSON.stringify(forms)}
+  >
+    <div class="valid-form__controls">
+      <div class="seg" role="radiogroup" aria-label="Argument form">
+        {Object.entries(forms).map(([key, f], i) => (
+          <button type="button" role="radio" aria-checked={i === 0 ? "true" : "false"} data-form={key}>
+            {f.label}
+          </button>
+        ))}
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Meanings">
+        {themes.map((t, i) => (
+          <button type="button" role="radio" aria-checked={i === 0 ? "true" : "false"} data-theme={t.id}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="valid-form__argument" aria-live="polite">
+      <ol class="abstract" data-abstract>
+        {forms.valid.abstract.map((line) => <li>{line}</li>)}
+      </ol>
+      <ol class="concrete" data-concrete>
+        <li>All humans are mortal.</li>
+        <li>Socrates is human.</li>
+        <li>So Socrates is mortal.</li>
+      </ol>
+    </div>
+
+    <p class="valid-form__verdict" data-verdict data-valid="true">{forms.valid.verdict}</p>
+    <p class="valid-form__counter" data-counter hidden></p>
+  </div>
+</Figure>
+
+<script>
+  interface Theme {
+    id: string;
+    A: string;
+    a: string;
+    B: string;
+    x: string;
+    xB: string;
+    counterexample: string | null;
+  }
+  interface Form {
+    abstract: string[];
+    verdict: string;
+  }
+
+  // `a` is the singular form of A ("human", "a glorp") for "x is A" lines.
+  function concreteLines(form: string, t: Theme): string[] {
+    if (form === "valid") {
+      return [`All ${t.A} are ${t.B}.`, `${t.x} is ${t.a}.`, `So ${t.x} is ${t.B}.`];
+    }
+    return [`All ${t.A} are ${t.B}.`, `${t.xB} is ${t.B}.`, `So ${t.xB} is ${t.a}.`];
+  }
+
+  const select = (buttons: HTMLElement[], chosen: HTMLElement) =>
+    buttons.forEach((b) => b.setAttribute("aria-checked", String(b === chosen)));
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-valid-form]")) {
+    const themes: Theme[] = JSON.parse(root.dataset.themes!);
+    const forms: Record<string, Form> = JSON.parse(root.dataset.forms!);
+    const abstract = root.querySelector<HTMLElement>("[data-abstract]")!;
+    const concrete = root.querySelector<HTMLElement>("[data-concrete]")!;
+    const verdict = root.querySelector<HTMLElement>("[data-verdict]")!;
+    const counter = root.querySelector<HTMLElement>("[data-counter]")!;
+    const formButtons = [...root.querySelectorAll<HTMLElement>("[data-form]")];
+    const themeButtons = [...root.querySelectorAll<HTMLElement>("[data-theme]")];
+
+    let form = "valid";
+    let theme = themes[0];
+
+    const render = () => {
+      abstract.innerHTML = forms[form].abstract.map((l) => `<li>${l}</li>`).join("");
+      concrete.innerHTML = concreteLines(form, theme)
+        .map((l) => `<li>${l}</li>`)
+        .join("");
+      verdict.textContent = forms[form].verdict;
+      verdict.dataset.valid = String(form === "valid");
+      const showCounter = form === "invalid" && theme.counterexample;
+      counter.hidden = !showCounter;
+      counter.textContent = showCounter ? `Counterexample: ${theme.counterexample}` : "";
+    };
+
+    formButtons.forEach((b) =>
+      b.addEventListener("click", () => {
+        select(formButtons, b);
+        form = b.dataset.form!;
+        render();
+      })
+    );
+    themeButtons.forEach((b) =>
+      b.addEventListener("click", () => {
+        select(themeButtons, b);
+        theme = themes.find((t) => t.id === b.dataset.theme)!;
+        render();
+      })
+    );
+    render();
+  }
+</script>
+
+<style>
+  .valid-form {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .valid-form__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: space-between;
+  }
+
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .seg button {
+    font: inherit;
+    font-size: 0.85rem;
+    border: 0;
+    padding: 0.3rem 0.7rem;
+    background: var(--bg);
+    color: var(--fg);
+    cursor: pointer;
+  }
+
+  .seg button + button {
+    border-left: 1px solid var(--border);
+  }
+
+  .seg button[aria-checked="true"] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .valid-form__argument {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 0.5rem;
+  }
+
+  .abstract,
+  .concrete {
+    list-style: none;
+    margin: 0 !important;
+    padding: 0.6rem 0.75rem;
+    border-radius: 4px;
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .abstract {
+    font-family: "Courier New", Courier, monospace;
+    border: 1px solid var(--fg);
+    background: var(--bg);
+  }
+
+  .concrete {
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  /* The conclusion line, set off like the bar under a proof. */
+  .abstract :global(li:last-child),
+  .concrete :global(li:last-child) {
+    border-top: 1px solid var(--border);
+    padding-top: 0.2rem;
+    margin-top: 0.1rem;
+  }
+
+  .valid-form__verdict {
+    margin: 0 !important;
+    padding-left: 0.65rem;
+    border-left: 3px solid var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .valid-form__verdict[data-valid="true"] {
+    border-left-color: var(--accent);
+  }
+
+  .valid-form__counter {
+    margin: 0 !important;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 520px) {
+    .valid-form__argument {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

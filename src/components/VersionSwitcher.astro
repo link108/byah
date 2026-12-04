@@ -35,7 +35,10 @@ const priorRevisions = revisions.filter((r) => !r.isCurrent);
     if (!select) return;
 
     const contentEl = document.getElementById(contentId);
-    const latestHtml = contentEl.innerHTML;
+    // Keep the live nodes rather than an innerHTML string, so interactive
+    // figures in MDX posts keep their event listeners (and state) after
+    // switching to an older revision and back.
+    const latestNodes = Array.from(contentEl.childNodes);
     const templates = document.querySelectorAll(".version-switcher template");
 
     // Always opens on "Latest" - the selection is never persisted across visits.
@@ -43,7 +46,7 @@ const priorRevisions = revisions.filter((r) => !r.isCurrent);
 
     select.addEventListener("change", () => {
       if (select.value === "current") {
-        contentEl.innerHTML = latestHtml;
+        contentEl.replaceChildren(...latestNodes);
         return;
       }
       const template = Array.from(templates).find((t) => t.dataset.version === select.value);

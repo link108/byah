@@ -1,0 +1,63 @@
+---
+// Shared frame for diagrams/charts embedded in MDX posts. Keeps every
+// figure visually consistent (title row, optional "Interactive" tag, caption)
+// so individual figure components only worry about their own content.
+interface Props {
+  title?: string;
+  caption?: string;
+  interactive?: boolean;
+}
+
+const { title, caption, interactive = false } = Astro.props;
+---
+
+<figure class="post-figure">
+  {(title || interactive) && (
+    <div class="post-figure__head">
+      {title && <span class="post-figure__title">{title}</span>}
+      {interactive && <span class="post-figure__tag">Interactive</span>}
+    </div>
+  )}
+  <div class="post-figure__body">
+    <slot />
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .post-figure {
+    margin: 1.75rem 0;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fcfcfb;
+  }
+
+  .post-figure__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .post-figure__title {
+    font-weight: 600;
+  }
+
+  .post-figure__tag {
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  figcaption {
+    margin-top: 0.85rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>

@@ -7,7 +7,9 @@ import { buildHistory } from "../../lib/history";
 import { getSeriesPosts, getSeriesLength } from "../../lib/content";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("blog", ({ data }) => !data.draft);
+  // Drafts get a page only under `astro dev`, so they can be reviewed locally
+  // with their real layout/components; production builds still skip them.
+  const posts = await getCollection("blog", ({ data }) => import.meta.env.DEV || !data.draft);
   return posts.map((post) => ({
     params: { slug: post.id },
     props: { post }
@@ -30,11 +32,12 @@ const nextInSeries =
   title={post.data.title}
   description={post.data.summary}
   currentPath="/blog"
+  noindex={post.data.draft}
 >
   <article>
     <header class="content-body post-header">
       <div>
-        <span class="eyebrow">Blog Post</span>
+        <span class="eyebrow">{post.data.draft ? "Draft · only visible in dev" : "Blog Post"}</span>
         <h1>{post.data.title}</h1>
         <div class="meta">
           <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>

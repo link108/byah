@@ -1,0 +1,189 @@
+---
+import Figure from "../Figure.astro";
+import { AXIS_MAX, describe, landmarks, presets } from "./subjective-time";
+
+const DEFAULT_EXPONENT = 2;
+const initial = describe(DEFAULT_EXPONENT);
+---
+
+<Figure
+  title="“Wait here for an hour”"
+  interactive
+  caption="Thought experiment, not a measurement: it assumes subjective time scales linearly with how fast the mind runs, which is a big assumption. The scale is logarithmic; each step to the right is ten times longer."
+>
+  <div class="subjective" data-subjective>
+    <p class="subjective__readout" aria-live="polite">
+      Thinking at <strong data-speedup>{initial.speedup}</strong> speed, one hour on the clock is
+      about <strong class="accent" data-duration>{initial.duration}</strong> of subjective thought.{" "}
+      <span class="subjective__comparison" data-comparison>{initial.comparison}</span>
+    </p>
+
+    <div class="subjective__axis" aria-hidden="true">
+      <div class="subjective__track">
+        <div class="subjective__fill" data-fill style={`width: ${initial.fill * 100}%`}></div>
+      </div>
+      {landmarks.map((l, i) => (
+        <div
+          class={`tick ${i % 2 === 0 ? "tick--above" : "tick--below"}${i === 0 ? " tick--first" : ""}${i === landmarks.length - 1 ? " tick--last" : ""}`}
+          style={`left: ${l.position * 100}%`}
+          title={l.label}
+        >
+          <span class="tick__label">{l.short}</span>
+        </div>
+      ))}
+    </div>
+
+    <div class="subjective__controls">
+      <label for="subjective-speed">Thinking speed vs. ours</label>
+      <input
+        id="subjective-speed"
+        type="range"
+        min="0"
+        max={AXIS_MAX}
+        step="0.05"
+        value={DEFAULT_EXPONENT}
+        data-slider
+      />
+      <div class="subjective__presets">
+        {presets.map((p) => (
+          <button type="button" data-exponent={p.exponent}>{p.label}</button>
+        ))}
+      </div>
+    </div>
+  </div>
+</Figure>
+
+<script>
+  import { describe } from "./subjective-time";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-subjective]")) {
+    const slider = root.querySelector<HTMLInputElement>("[data-slider]")!;
+    const speedup = root.querySelector<HTMLElement>("[data-speedup]")!;
+    const duration = root.querySelector<HTMLElement>("[data-duration]")!;
+    const comparison = root.querySelector<HTMLElement>("[data-comparison]")!;
+    const fill = root.querySelector<HTMLElement>("[data-fill]")!;
+
+    const update = () => {
+      const d = describe(Number(slider.value));
+      speedup.textContent = d.speedup;
+      duration.textContent = d.duration;
+      comparison.textContent = d.comparison;
+      fill.style.width = `${d.fill * 100}%`;
+    };
+
+    slider.addEventListener("input", update);
+    root.querySelectorAll<HTMLButtonElement>("[data-exponent]").forEach((button) =>
+      button.addEventListener("click", () => {
+        slider.value = button.dataset.exponent!;
+        update();
+      })
+    );
+  }
+</script>
+
+<style>
+  .subjective__readout {
+    font-size: 1.05rem;
+    margin-bottom: 0 !important;
+    min-height: 3em;
+  }
+
+  .accent {
+    color: var(--accent);
+  }
+
+  .subjective__comparison {
+    color: var(--muted);
+  }
+
+  /* Room above and below the track for alternating tick labels. */
+  .subjective__axis {
+    position: relative;
+    margin: 2.6rem 0.25rem 2.6rem;
+  }
+
+  .subjective__track {
+    height: 10px;
+    border-radius: 4px;
+    background: #ececea;
+    overflow: hidden;
+  }
+
+  .subjective__fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 0 4px 4px 0;
+    transition: width 120ms ease-out;
+  }
+
+  .tick {
+    position: absolute;
+    top: -6px;
+    width: 1px;
+    height: 22px;
+    background: var(--muted);
+  }
+
+  .tick__label {
+    position: absolute;
+    left: 0;
+    transform: translateX(-50%);
+    font-size: 0.78rem;
+    line-height: 1.2;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .tick--above .tick__label {
+    bottom: calc(100% + 4px);
+  }
+
+  .tick--below .tick__label {
+    top: calc(100% + 4px);
+  }
+
+  /* Pin the end labels inside the figure instead of centring them on the tick. */
+  .tick--first .tick__label {
+    transform: none;
+  }
+
+  .tick--last .tick__label {
+    transform: translateX(-100%);
+  }
+
+  .subjective__controls {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .subjective__controls label {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .subjective__controls input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+
+  .subjective__presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .subjective__presets button {
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--fg);
+    cursor: pointer;
+  }
+
+  .subjective__presets button:hover {
+    border-color: var(--fg);
+  }
+</style>

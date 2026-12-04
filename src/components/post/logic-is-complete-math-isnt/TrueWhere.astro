@@ -1,0 +1,228 @@
+---
+import Figure from "../Figure.astro";
+
+// Three structures that all satisfy the same first-order axioms for
+// arithmetic. "ℕ" is the intended one; the other two are nonstandard
+// models, which exist for any such axioms (compactness). Since G is
+// unprovable, PA + ¬G is consistent and has a model (here: "Model B"), and
+// PA + G has nonstandard models too (here: "Model A").
+const models = [
+  {
+    id: "n",
+    name: "ℕ",
+    note: "the numbers you meant",
+    line: "0 1 2 3 …",
+    extra: "nothing else",
+    intended: true
+  },
+  {
+    id: "a",
+    name: "Model A",
+    note: "nonstandard",
+    line: "0 1 2 3 …",
+    extra: "plus … c−1 c c+1 …",
+    intended: false
+  },
+  {
+    id: "b",
+    name: "Model B",
+    note: "nonstandard",
+    line: "0 1 2 3 …",
+    extra: "plus … d−1 d d+1 …",
+    intended: false
+  }
+];
+
+// truth: one boolean per model, in the order above.
+const statements = [
+  {
+    id: "sum",
+    label: "2 + 2 = 4",
+    truth: [true, true, true],
+    verdict:
+      "True in every model. Completeness guarantees there's a proof, and there is."
+  },
+  {
+    id: "wrong",
+    label: "2 + 2 = 5",
+    truth: [false, false, false],
+    verdict: "False in every model, so its negation is provable. The axioms settle it."
+  },
+  {
+    id: "godel",
+    label: "G (Gödel's sentence)",
+    truth: [true, true, false],
+    verdict:
+      "True in the numbers you meant, false in some other model of the same axioms. Not true everywhere, so completeness never promised a proof. The axioms can't settle it either way."
+  }
+];
+---
+
+<Figure
+  title="True everywhere vs. true in the numbers you meant"
+  interactive
+  caption="Each column is a structure that satisfies every axiom of arithmetic. Only ℕ is the one we intended; the others have extra “numbers” (c, d) beyond all the ordinary ones, and the axioms can't rule them out. Completeness only promises proofs for what's true in every column."
+>
+  <div class="true-where" data-true-where data-statements={JSON.stringify(statements)}>
+    <div class="seg" role="radiogroup" aria-label="Statement">
+      {statements.map((s, i) => (
+        <button type="button" role="radio" aria-checked={i === 0 ? "true" : "false"} data-statement={s.id}>
+          <code>{s.label}</code>
+        </button>
+      ))}
+    </div>
+
+    <div class="models">
+      {models.map((m, i) => (
+        <div class={`model${m.intended ? " model--intended" : ""}`}>
+          <div class="model__head">
+            <span class="model__name">{m.name}</span>
+            <span class="model__note">{m.note}</span>
+          </div>
+          <code class="model__line">{m.line}</code>
+          <code class={`model__extra${m.intended ? "" : " model__extra--more"}`}>{m.extra}</code>
+          <span class="model__truth" data-truth={i} data-value={String(statements[0].truth[i])}>
+            {statements[0].truth[i] ? "✓ true here" : "✗ false here"}
+          </span>
+        </div>
+      ))}
+    </div>
+
+    <p class="true-where__verdict" aria-live="polite" data-verdict>{statements[0].verdict}</p>
+  </div>
+</Figure>
+
+<script>
+  interface Statement {
+    id: string;
+    truth: boolean[];
+    verdict: string;
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-true-where]")) {
+    const statements: Statement[] = JSON.parse(root.dataset.statements!);
+    const buttons = [...root.querySelectorAll<HTMLElement>("[data-statement]")];
+    const cells = [...root.querySelectorAll<HTMLElement>("[data-truth]")];
+    const verdict = root.querySelector<HTMLElement>("[data-verdict]")!;
+
+    buttons.forEach((button) =>
+      button.addEventListener("click", () => {
+        buttons.forEach((b) => b.setAttribute("aria-checked", String(b === button)));
+        const s = statements.find((st) => st.id === button.dataset.statement)!;
+        cells.forEach((cell) => {
+          const value = s.truth[Number(cell.dataset.truth)];
+          cell.dataset.value = String(value);
+          cell.textContent = value ? "✓ true here" : "✗ false here";
+        });
+        verdict.textContent = s.verdict;
+      })
+    );
+  }
+</script>
+
+<style>
+  .true-where {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-self: start;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .seg button {
+    font: inherit;
+    font-size: 0.85rem;
+    border: 0;
+    padding: 0.3rem 0.7rem;
+    background: var(--bg);
+    color: var(--fg);
+    cursor: pointer;
+  }
+
+  .seg button + button {
+    border-left: 1px solid var(--border);
+  }
+
+  .seg button[aria-checked="true"] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .models {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .model {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+    padding: 0.6rem 0.7rem;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+  }
+
+  .model--intended {
+    border: 1px solid var(--fg);
+  }
+
+  .model__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .model__name {
+    font-weight: 600;
+  }
+
+  .model__note {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .model__line,
+  .model__extra {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .model__extra--more {
+    color: var(--accent);
+  }
+
+  .model__truth {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .model__truth[data-value="true"] {
+    color: var(--fg);
+  }
+
+  .model__truth[data-value="false"] {
+    color: var(--accent);
+  }
+
+  .true-where__verdict {
+    margin: 0 !important;
+    padding-left: 0.65rem;
+    border-left: 3px solid var(--accent);
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 560px) {
+    .models {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,84 @@
+---
+title: "Logic Is Complete. Math Isn't."
+date: 2026-12-03
+summary: "Gödel proved that logic is complete, then two years later proved that arithmetic isn't. Those don't contradict each other, and the reason is a difference between truth in every model and truth in the ordinary numbers."
+tags: ["philosophy", "math"]
+series:
+  name: "Limits of Thought"
+  order: 1
+aiInvolvement: heavy-draft
+draft: true
+---
+
+import ValidForm from "../../components/post/logic-is-complete-math-isnt/ValidForm.astro";
+import TrueWhere from "../../components/post/logic-is-complete-math-isnt/TrueWhere.astro";
+import GodelLadder from "../../components/post/logic-is-complete-math-isnt/GodelLadder.astro";
+import ThreeResults from "../../components/post/logic-is-complete-math-isnt/ThreeResults.astro";
+
+Gödel proved two theorems that sound like they flatly contradict each other. First-order logic is complete. Peano arithmetic, which uses that same logic, is incomplete. How can both be true?
+
+The answer depends on where you're looking for truth. A statement can hold in the ordinary numbers and still fail in another structure that satisfies the same axioms.
+
+## Logic Doesn't Know What It's Talking About
+
+Logic is the study of what follows from what. Not what's true, just what follows. An argument is valid if there's no way for its premises to be true and its conclusion false, and that has nothing to do with what the words mean.
+
+<ValidForm />
+
+Swap in humans, primes, or words that don't mean anything at all, and the verdict never moves. A valid form stays valid; an invalid one stays invalid. That's the point. Logic is a set of rules for getting from statements you've accepted to statements you're now committed to, and it's deliberately silent about which statements you should accept in the first place.
+
+## Math Is Logic Plus Commitments
+
+Math needs the thing logic refuses to supply: starting assumptions about something specific. For arithmetic, the classic version is the Peano axioms. Zero is a number. Every number has a successor. Zero isn't anyone's successor. Different numbers have different successors. And induction: if something holds for zero, and carries over from each number to the next, it holds for all of them.
+
+Put logic's rules together with arithmetic's axioms and you get a formal system: a fixed set of axioms, fixed rules, and proofs that are just chains of rule applications a machine could check step by step. That's what Gödel's theorems are about. Not "reasoning" in general. Formal systems.
+
+So the distinction I'd draw is roughly: logic tells you what follows. Math is what you get when you commit to something to be about, and then start following.
+
+## Two Theorems That Sound Like a Contradiction
+
+In 1929, in his doctoral dissertation, Gödel proved the completeness theorem. In first-order logic (the standard logic most of math is built on), every statement that's true in every possible interpretation of your axioms has a proof. Truth and provability line up perfectly. Nothing valid slips through the cracks.
+
+Two years later he proved the incompleteness theorems. Any formal system that's consistent (never proves a statement and its opposite), effectively specified (you can mechanically check whether a proof is valid), and strong enough to do arithmetic has true statements about numbers that it can't prove.
+
+So: everything true is provable. Also: not everything true is provable. Same person, two years apart.
+
+The trick is the word "true," which is doing two different jobs.
+
+## True Everywhere vs. True Here
+
+Completeness is about statements that are true in *every* interpretation of the axioms: every structure (logicians call them models) that satisfies all of them. Incompleteness is about statements that are true in one *particular* model, the actual natural numbers. 0, 1, 2, 3, the ones you meant when you wrote the axioms down.
+
+Those would be the same thing if the axioms pinned the natural numbers down exactly. They don't. Any first-order axioms for arithmetic also have strange "nonstandard" models: structures that satisfy every axiom but contain extra numbers sitting beyond all the ordinary ones. From inside the axioms, there's no way to tell the difference.
+
+Gödel's sentence lives in that gap. It's true in the ordinary numbers. But it's false in some of those nonstandard models, and since it isn't true *everywhere*, completeness never promised anyone a proof of it.
+
+<TrueWhere />
+
+That's the logic/math difference in one picture. Logic is complete because it only promises to capture what's true everywhere. Peano arithmetic leaves some questions open because its axioms allow models that disagree about what’s true. The ordinary numbers give those questions an answer either way.
+
+## You Can't Patch It
+
+Start with Peano arithmetic. The obvious move is to take its unprovable Gödel sentence and add it as a new axiom. That works, sort of. Now you have a stronger system that can prove it. But the stronger system meets the same conditions as the old one, so it has its own unprovable statement. Add that one too and you get a third. It's an infinite ladder.
+
+<GodelLadder />
+
+You could take every true statement about the natural numbers as an axiom. That gives you a complete, consistent theory. The catch is that no algorithm can list those axioms. Any consistent, effectively axiomatized theory strong enough for arithmetic still has gaps.
+
+## Turing's Version
+
+Five years after incompleteness, Turing hit a similar wall from a different direction. Instead of asking what a formal system can prove, he asked what a mechanical procedure can compute, and showed that some perfectly well-defined questions have no algorithm at all. The famous one is the halting problem: there's no general program that can look at any other program, plus its input, and always correctly say whether it will eventually stop.
+
+The connection to Gödel is closer than it looks. Suppose you had a complete, effectively axiomatized theory of arithmetic that only ever proved true things. "This program halts on this input" can be written as a statement about numbers, so the system would prove either it or its negation. Then you could decide halting by brute force: list every possible proof, in order, until one of the two shows up. Turing showed no procedure like that can exist, so a system like that can't exist either. Incompleteness falls out of undecidability.
+
+And it loops back around to completeness in a way that's kind of strange. Completeness says every valid statement of first-order logic has a proof, so if a statement is valid you can always *confirm* it by searching until you find the proof. But Church and Turing also showed there's no algorithm that *decides* validity. If a statement isn't valid, your search can just run forever, and at no point do you learn whether to keep waiting. Logic is complete and still undecidable.
+
+<ThreeResults />
+
+## What This Doesn't Say
+
+It's tempting to go from here straight to "so minds have limits," or the more popular version, "so human minds can do something computers can't." I don't think either follows automatically. These are results about formal systems and algorithms. Whether a particular mind *is* one of those is a separate question.
+
+{/* [Research: the Lucas/Penrose argument that Gödel shows human minds aren't machines, and the standard objections to it. Worth a sentence or a link if Cameron wants it.] */}
+
+That separate question is where the next post starts. If a species thought with transistors instead of neurons, would Gödel bound it in some way that doesn't bound us? My first answer was a pretty confident yes. I’d jumped from what the mind was made of to how it reasoned.

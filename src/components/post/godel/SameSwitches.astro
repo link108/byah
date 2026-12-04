@@ -1,0 +1,286 @@
+---
+import Figure from "../Figure.astro";
+
+// Each entry: what the process is, and whether it's "a fixed, consistent,
+// arithmetic-capable formal system" — the only condition under which
+// Gödel's theorem has anything to say about it.
+const processes = [
+  {
+    id: "axioms",
+    label: "Deriving theorems from fixed axioms",
+    formal: true,
+    why: "A consistent proof system with mechanically checkable proofs and enough arithmetic. This is exactly the kind of thing Gödel's theorem is about."
+  },
+  {
+    id: "doom",
+    label: "Running Doom",
+    formal: false,
+    why: "A game loop. There are no axioms here and nothing is being proved, so Gödel has nothing to say about it."
+  },
+  {
+    id: "weather",
+    label: "Simulating the weather",
+    formal: false,
+    why: "Numerically stepping a physical model forward. It's computation, but it isn't deriving truths from axioms."
+  },
+  {
+    id: "faces",
+    label: "Recognizing a face",
+    formal: false,
+    why: "Pattern matching over noisy input. Nothing about it looks like a proof system."
+  },
+  {
+    id: "words",
+    label: "Predicting the next word",
+    formal: false,
+    why: "A statistical model producing likely continuations. It can talk about axioms without being an axiom system."
+  }
+];
+
+const substrates = {
+  transistors: "Transistors: voltages read as 0 or 1",
+  neurons: "Neurons: each one fires or doesn't"
+};
+---
+
+<Figure
+  title="Same switches, different computations"
+  interactive
+  caption="Swap the substrate and nothing changes. Gödel's theorem depends on what kind of computation is running, not on what it's running on."
+>
+  <div class="switches" data-switches>
+    <div class="switches__row">
+      <span class="switches__step">1 · Substrate</span>
+      <div class="switches__toggle" role="radiogroup" aria-label="Substrate">
+        <button type="button" role="radio" aria-checked="true" data-substrate="transistors" data-label={substrates.transistors}>Silicon</button>
+        <button type="button" role="radio" aria-checked="false" data-substrate="neurons" data-label={substrates.neurons}>Meat</button>
+      </div>
+    </div>
+
+    <div class="switches__signal" aria-hidden="true">
+      <div data-wave="transistors"><svg viewBox="0 0 400 40" preserveAspectRatio="none">
+        <path d="M0 32 H30 V8 H70 V32 H95 V8 H110 V32 H160 V8 H215 V32 H240 V8 H255 V32 H300 V8 H340 V32 H400" />
+      </svg></div>
+      <div data-wave="neurons" hidden><svg viewBox="0 0 400 40" preserveAspectRatio="none">
+        <path d="M0 32 H40 L44 6 L48 36 L52 32 H105 L109 6 L113 36 L117 32 H140 L144 6 L148 36 L152 32 H230 L234 6 L238 36 L242 32 H290 L294 6 L298 36 L302 32 H330 L334 6 L338 36 L342 32 H400" />
+      </svg></div>
+      <span class="switches__substrate-label" data-substrate-label>{substrates.transistors}</span>
+    </div>
+
+    <div class="switches__row switches__row--top">
+      <span class="switches__step">2 · What's running on it</span>
+    </div>
+    <div class="switches__chips" role="radiogroup" aria-label="Computation">
+      {processes.map((p, i) => (
+        <button
+          type="button"
+          role="radio"
+          class="chip"
+          aria-checked={i === 0 ? "true" : "false"}
+          data-process={p.id}
+          data-formal={p.formal ? "true" : "false"}
+          data-why={p.why}
+        >
+          {p.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="switches__verdict" aria-live="polite">
+      <span class="switches__step">3 · Does Gödel apply?</span>
+      <div class="verdict">
+        <strong class="verdict__answer" data-answer data-yes="true">Yes</strong>
+        <p class="verdict__why" data-verdict-why>{processes[0].why}</p>
+      </div>
+      <p class="switches__note" data-note hidden>
+        You changed the substrate. The answer didn't move.
+      </p>
+    </div>
+  </div>
+</Figure>
+
+<script>
+  const select = (buttons: HTMLElement[], chosen: HTMLElement) =>
+    buttons.forEach((b) => b.setAttribute("aria-checked", String(b === chosen)));
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-switches]")) {
+    const answer = root.querySelector<HTMLElement>("[data-answer]")!;
+    const why = root.querySelector<HTMLElement>("[data-verdict-why]")!;
+    const note = root.querySelector<HTMLElement>("[data-note]")!;
+    const label = root.querySelector<HTMLElement>("[data-substrate-label]")!;
+
+    const substrateButtons = [...root.querySelectorAll<HTMLElement>("[data-substrate]")];
+    substrateButtons.forEach((button) =>
+      button.addEventListener("click", () => {
+        select(substrateButtons, button);
+        label.textContent = button.dataset.label ?? "";
+        root.querySelectorAll<HTMLElement>("[data-wave]").forEach((wave) => {
+          wave.hidden = wave.dataset.wave !== button.dataset.substrate;
+        });
+        note.hidden = false;
+      })
+    );
+
+    const chips = [...root.querySelectorAll<HTMLElement>("[data-process]")];
+    chips.forEach((chip) =>
+      chip.addEventListener("click", () => {
+        select(chips, chip);
+        const formal = chip.dataset.formal === "true";
+        answer.textContent = formal ? "Yes" : "No";
+        answer.dataset.yes = String(formal);
+        why.textContent = chip.dataset.why ?? "";
+      })
+    );
+  }
+</script>
+
+<style>
+  .switches {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .switches__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .switches__row--top {
+    margin-top: 0.4rem;
+  }
+
+  .switches__step {
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .switches__toggle {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .switches__toggle button,
+  .chip {
+    font: inherit;
+    font-size: 0.9rem;
+    background: var(--bg);
+    color: var(--fg);
+    cursor: pointer;
+  }
+
+  .switches__toggle button {
+    border: 0;
+    padding: 0.3rem 0.8rem;
+  }
+
+  .switches__toggle button + button {
+    border-left: 1px solid var(--border);
+  }
+
+  .switches__toggle button[aria-checked="true"] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .switches__signal {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+    padding: 0.4rem 0.6rem;
+  }
+
+  .switches__signal svg {
+    width: 100%;
+    height: 36px;
+    display: block;
+  }
+
+  .switches__signal [hidden] {
+    display: none;
+  }
+
+  .switches__signal path {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .switches__substrate-label {
+    display: block;
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+  }
+
+  .switches__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .chip {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
+  }
+
+  .chip:hover {
+    border-color: var(--fg);
+  }
+
+  .chip[aria-checked="true"] {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .switches__verdict {
+    margin-top: 0.4rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .verdict {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.75rem;
+    align-items: start;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+  }
+
+  .verdict__answer {
+    min-width: 2.75rem;
+    text-align: center;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    border: 1px solid var(--muted);
+    color: var(--muted);
+  }
+
+  .verdict__answer[data-yes="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .verdict__why {
+    margin: 0 !important;
+    font-size: 0.9rem;
+  }
+
+  .switches__note {
+    margin: 0 !important;
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+</style>

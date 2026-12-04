@@ -1,0 +1,55 @@
+---
+title: "Gödel Doesn't Care What You're Made Of"
+date: 2026-08-19
+summary: "I thought a mind built from binary switches would run into a logical limit that ours escaped. Following that hunch led to a weirder question about what thinking might feel like on different hardware."
+tags: ["philosophy", "math", "ai"]
+series:
+  name: "Limits of Thought"
+  order: 2
+aiInvolvement: heavy-draft
+draft: true
+---
+
+import SameSwitches from "../../components/post/godel/SameSwitches.astro";
+import Lifelines from "../../components/post/godel/Lifelines.astro";
+import SubjectiveTime from "../../components/post/godel/SubjectiveTime.astro";
+
+I've been reading Terry Bisson's [*They're Made Out of Meat*](https://www.eastoftheweb.com/short-stories/UBooks/TheyMade.shtml) — it's short, you should just read it, but the setup is: two alien surveyors have found Earth and are trying to figure out if there's anyone here worth contacting. There is. The problem is us. Specifically, the problem is that we're made of meat, and the aliens cannot get past that. "The brain does the thinking. The meat," one finally explains. "Thinking meat! You're asking me to believe in thinking meat!" They go back and forth like this for the whole story, genuinely unable to accept that a sentient mind could be built out of something as unglamorous as fat and salt water, and they eventually decide the whole thing is too strange to deal with. Erase the records. Pretend there's no one home.
+
+It's a joke about us, obviously — about how easy it is to mistake substrate for a meaningful fact about mind. But it got me stuck on the reverse version of the question. Say there's a species out there whose minds run on something like transistors instead of neurons — binary, on or off, at the lowest level. Does that tell you anything about how they'd think? My first instinct was: yes, quite a lot, actually. Binary logic gates suggested formal, axiomatic reasoning to me, and formal axiomatic systems have a famous limit — Gödel's incompleteness theorem — so a mind built that way should be bounded in a specific way ours isn't. I wasn't sure if that was a real insight or just Gödel-shaped pattern-matching. I had the right theorem for a proof system. I'd assumed the switches made the mind one.
+
+## Where Gödel Comes In
+
+[Part 1](/blog/logic-is-complete-math-isnt/) goes through this properly, but the short version: take any formal system (a fixed set of axioms plus mechanical rules for deriving new statements) that's consistent, effectively specified, and strong enough to express ordinary arithmetic. There will be true statements about numbers that it can't prove from the inside. Start with Peano arithmetic and add its Gödel sentence as an axiom. The stronger system has a new gap of its own. Turing's halting problem is the cousin limit: some perfectly well-defined questions have no algorithm at all. It'll matter later.
+
+Give a silicon mathematician a proof system that meets those conditions and Gödel tells you what that system can’t prove. Give a human mathematician the same system and the same statements are out of reach within it.
+
+## What the Switches Tell You
+
+Here's the part that doesn't: a transistor being effectively 0 or 1 doesn't mean a mind built out of transistors reasons in axioms. A neuron is also, at one level of description, a discrete on/off event — it fires or it doesn't. Nobody concludes from that alone that a brain is a formal proof system, because it obviously isn't; "neuron equals proposition, firing equals logical inference" doesn't survive contact with what brains actually do. The same non-implication holds on the silicon side. Bit doesn't mean belief. A CPU doesn't mean axiomatic reasoning.
+
+The same computer on your desk can run a theorem prover and Doom. One derives statements from axioms. The other has demons to shoot. Looking at the switches won't tell you what either program is doing.
+
+<SameSwitches />
+
+## The Better Question
+
+Once you take the substrate out of the Gödel argument, a better version of the original question shows up, and I think it's a genuinely more interesting one: would a mind that evolved on a completely different physical substrate end up with fundamentally different intuitions about what thought even is — not because the substrate imposes different logical limits, but because it produces a different lived experience of thinking?
+
+I think the honest answer is probably yes, and the interesting cases aren't subtle. Take memory. We get “I think I remember it happening something like this,” reconstructed every time we retrieve it. A mind that stores memories like files might replay the same record bit for bit. A checksum could tell it whether the record changed. It could still replay a bad recording perfectly. What would it feel like to be that certain of a memory and still be wrong about what happened?
+
+Or take identity. Imagine you could make an equally faithful copy of a human or a running process, memories and all. Five minutes later, each copy has had experiences the other hasn't. Which one owns the house? Which one is married? Who's responsible for something the original did before the fork? For a species that could copy itself on demand, that's just Tuesday.
+
+And it's not only identity at a single moment that changes, it's the whole shape of a life. Ours is one unbroken line from birth to death. A life built out of processes could be suspended, restored, copied, forked, and maybe merged back together, and it's not obvious which of those events, if any, counts as dying.
+
+<Lifelines />
+
+Or take time. Ten seconds waiting for a kettle can feel a lot longer than ten seconds trying to catch a train. For a mind whose thinking runs at whatever speed its hardware runs, they might not be. Run the same mind a hundred times faster and you've plausibly given it a hundred times as much subjective thought per minute on the clock. That assumes subjective experience scales with speed, which is doing a lot of work. But even loosely, "wait here for an hour" stops being a minor inconvenience and, at a big enough speedup, starts to mean centuries.
+
+<SubjectiveTime />
+
+## The Reversal
+
+Push this a little further and you land somewhere I think is the actual good version of the idea. Imagine a civilization that thinks of itself as computation the way we think of ourselves as, I don't know, alive — foundationally, not metaphorically. For most of its history it might genuinely believe that everything true is, in principle, something it could eventually compute. Then it discovers Gödel and Turing, and finds out that isn't so — that every consistent, mechanically specified proof system they build for arithmetic will leave some truths out, and no general algorithm can decide which programs halt. For a species that built its whole self-conception on computation being total, that could be a real wound. Not "why are we mortal." Something closer to: why is there a limit to reason itself, and why were we built in a way that makes it impossible to see past it?
+
+And here's the part that loops back to Bisson. That civilization, encountering us, discovering that we're the ones who evolved from animals whose brains conveniently forget where the keys are and misremember arguments in their own favor, might reasonably conclude that we were, in some sense, built to be at peace with incompleteness in a way they weren't — that our unreliable, imprecise, constantly-confabulating meat had already made its truce with a limit they're still reeling from. Which would make them the ones staring at us the way Bisson's aliens stare at meat: unable to quite believe something so sloppy turned out fine with a limit they find unbearable.

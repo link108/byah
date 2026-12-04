@@ -1,0 +1,113 @@
+---
+import Figure from "../Figure.astro";
+---
+
+<Figure
+  title="The shape of a life"
+  caption="A biological life is one unbroken line. A computational one might pause, resume, split, and maybe rejoin, and it isn't obvious which of those events, if any, counts as dying."
+>
+  <div class="lifelines">
+    <svg viewBox="0 0 640 240" role="img" aria-labelledby="lifelines-title lifelines-desc">
+      <title id="lifelines-title">Biological versus computational lifelines</title>
+      <desc id="lifelines-desc">
+        Top: a single line from birth to death. Bottom: boot, then run, suspend, a gap, restore,
+        then a fork into two copies, A and B, with a dashed, uncertain merge between them.
+      </desc>
+
+      <!-- Meat -->
+      <text class="row-label" x="0" y="45">Meat</text>
+      <line class="track" x1="100" y1="40" x2="620" y2="40" />
+      <circle class="node" cx="100" cy="40" r="6" />
+      <circle class="node node--end" cx="620" cy="40" r="6" />
+      <text class="node-label" x="100" y="66" text-anchor="middle">birth</text>
+      <text class="node-label muted" x="360" y="30" text-anchor="middle">one continuous self</text>
+      <text class="node-label" x="620" y="66" text-anchor="middle">death</text>
+
+      <!-- Silicon -->
+      <text class="row-label" x="0" y="145">Silicon</text>
+      <line class="track" x1="100" y1="140" x2="200" y2="140" />
+      <line class="track track--gap" x1="200" y1="140" x2="270" y2="140" />
+      <line class="track" x1="270" y1="140" x2="350" y2="140" />
+      <line class="track" x1="350" y1="140" x2="620" y2="140" />
+      <path class="track" d="M350 140 C 380 140, 380 200, 420 200 L 620 200" />
+      <path class="track track--merge" d="M500 200 C 530 200, 540 140, 570 140" />
+
+      <circle class="node" cx="100" cy="140" r="6" />
+      <circle class="node node--hollow" cx="200" cy="140" r="6" />
+      <circle class="node node--hollow" cx="270" cy="140" r="6" />
+      <circle class="node node--fork" cx="350" cy="140" r="7" />
+      <circle class="node" cx="620" cy="140" r="6" />
+      <circle class="node" cx="620" cy="200" r="6" />
+
+      <text class="node-label" x="100" y="166" text-anchor="middle">boot</text>
+      <text class="node-label" x="200" y="166" text-anchor="middle">suspend</text>
+      <text class="node-label" x="270" y="166" text-anchor="middle">restore</text>
+      <text class="node-label accent" x="350" y="124" text-anchor="middle">fork</text>
+      <text class="node-label" x="620" y="124" text-anchor="middle">copy A</text>
+      <text class="node-label" x="620" y="226" text-anchor="middle">copy B</text>
+      <text class="node-label accent" x="548" y="182" text-anchor="start">merge?</text>
+    </svg>
+  </div>
+</Figure>
+
+<style>
+  .lifelines {
+    overflow-x: auto;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    min-width: 520px;
+    height: auto;
+  }
+
+  .row-label {
+    font-size: 14px;
+    font-weight: 600;
+    fill: var(--fg);
+  }
+
+  .node-label {
+    font-size: 13px;
+    fill: var(--fg);
+  }
+
+  .muted {
+    fill: var(--muted);
+  }
+
+  .accent {
+    fill: var(--accent);
+  }
+
+  .track {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 2;
+  }
+
+  .track--gap {
+    stroke: var(--muted);
+    stroke-dasharray: 3 5;
+  }
+
+  .track--merge {
+    stroke: var(--accent);
+    stroke-dasharray: 6 5;
+  }
+
+  .node {
+    fill: var(--fg);
+  }
+
+  .node--hollow {
+    fill: var(--bg);
+    stroke: var(--fg);
+    stroke-width: 2;
+  }
+
+  .node--fork {
+    fill: var(--accent);
+  }
+</style>

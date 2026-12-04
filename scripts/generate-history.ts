@@ -14,8 +14,11 @@ const REPO_ROOT = process.cwd();
 const CONTENT_ROOT = path.join(REPO_ROOT, "src/content");
 const OUTPUT_FILE = path.join(REPO_ROOT, "src/generated/history.json");
 const UNIT_SEPARATOR = "\x1f";
+const RECORD_SEPARATOR = "\x1e";
 
 interface RawRevision {
+  /** File's path at this revision - differs from the current one across renames (e.g. .md -> .mdx). */
+  path: string;
   hash: string;
   shortHash: string;
   date: string;
@@ -51,7 +54,8 @@ function getRevisions(repoRelativePath: string): RawRevision[] {
       [
         "log",
         "--follow",
-        `--format=%H${UNIT_SEPARATOR}%ad${UNIT_SEPARATOR}%s`,
+        "--name-only",
+        `--format=${RECORD_SEPARATOR}%H${UNIT_SEPARATOR}%ad${UNIT_SEPARATOR}%s`,
         "--date=iso-strict",
         "--",
         repoRelativePath
@@ -63,13 +67,27 @@ function getRevisions(repoRelativePath: string): RawRevision[] {
   }
 
   return output
-    .trim()
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => {
-      const [hash, date, message] = line.split(UNIT_SEPARATOR);
-      return { hash, shortHash: hash.slice(0, 7), date, message };
+    .split(RECORD_SEPARATOR)
+    .filter((record) => record.trim())
+    .map((record) => {
+      const [header, ...pathLines] = record.trim().split("\n");
+      const [hash, date, message] = header.split(UNIT_SEPARATOR);
+      const path = pathLines.map((l) => l.trim()).filter(Boolean).pop() ?? repoRelativePath;
+      return { path, hash, shortHash: hash.slice(0, 7), date, message };
     });
+}
+
+// Prior revisions are rendered with plain `marked`, which can't run MDX
+// components. Drop import/export lines and swap each component (self-closing
+// or paired) for a pointer to the latest version, instead of leaking raw JSX.
+const MDX_FIGURE_PLACEHOLDER =
+  '<p class="history-figure-note"><em>[Interactive figure - switch to the latest version to see it.]</em></p>';
+
+function stripMdx(content: string): string {
+  return content
+    .replace(/^(import|export)\s.*$/gm, "")
+    .replace(/<([A-Z][\w.]*)\b[^>]*?\/>/g, MDX_FIGURE_PLACEHOLDER)
+    .replace(/<([A-Z][\w.]*)\b[^>]*>[\s\S]*?<\/\1>/g, MDX_FIGURE_PLACEHOLDER);
 }
 
 function getContentAtRevision(hash: string, repoRelativePath: string): string | null {
@@ -93,11 +111,12 @@ for (const file of files) {
     // duplicate that render here.
     if (index === 0) return { ...revision, html: null };
 
-    const raw = getContentAtRevision(revision.hash, relPath);
+    const raw = getContentAtRevision(revision.hash, revision.path);
     if (!raw) return { ...revision, html: null };
 
     const { content } = matter(raw);
-    return { ...revision, html: marked.parse(content, { async: false }) as string };
+    const body = revision.path.endsWith(".mdx") ? stripMdx(content) : content;
+    return { ...revision, html: marked.parse(body, { async: false }) as string };
   });
 }
 

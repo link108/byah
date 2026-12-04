@@ -1,0 +1,153 @@
+---
+import Figure from "../Figure.astro";
+
+const results = [
+  {
+    name: "Completeness",
+    who: "Gödel, 1929",
+    about: "Proof in first-order logic",
+    says: "Every statement that's true in every model of your axioms has a proof.",
+    doesntSay: "That everything true about the numbers you meant is provable."
+  },
+  {
+    name: "Incompleteness",
+    who: "Gödel, 1931",
+    about: "Proof in arithmetic",
+    says: "Any consistent, effectively specified system strong enough for arithmetic has true statements it can't prove.",
+    doesntSay: "That humans can do something machines can't, or that math is broken."
+  },
+  {
+    name: "Halting problem",
+    who: "Turing, 1936",
+    about: "Computation",
+    says: "No algorithm can decide, for every program and input, whether the program eventually stops.",
+    doesntSay: "That you can't tell whether a particular program halts. Often you can."
+  }
+];
+---
+
+<Figure
+  title="Three results, side by side"
+  caption="Different questions, different limits. The “doesn't say” row is where most of the popular misreadings live."
+>
+  <div class="results" role="table" aria-label="Completeness, incompleteness, and the halting problem compared">
+    <div class="results__row results__row--head" role="row">
+      <span role="columnheader"></span>
+      {results.map((r) => (
+        <span role="columnheader">
+          <strong>{r.name}</strong>
+          <span class="results__who">{r.who}</span>
+        </span>
+      ))}
+    </div>
+    <div class="results__row" role="row">
+      <span class="results__label" role="rowheader">About</span>
+      {results.map((r) => <span role="cell">{r.about}</span>)}
+    </div>
+    <div class="results__row" role="row">
+      <span class="results__label" role="rowheader">Says</span>
+      {results.map((r) => <span role="cell">{r.says}</span>)}
+    </div>
+    <div class="results__row results__row--not" role="row">
+      <span class="results__label" role="rowheader">Doesn't say</span>
+      {results.map((r) => <span role="cell">{r.doesntSay}</span>)}
+    </div>
+  </div>
+
+  <!-- Narrow screens: the same content as one card per result. -->
+  <div class="results-cards">
+    {results.map((r) => (
+      <section class="card">
+        <strong>{r.name}</strong> <span class="results__who">{r.who} · {r.about}</span>
+        <p><span class="results__label">Says</span> {r.says}</p>
+        <p class="card__not"><span class="results__label">Doesn't say</span> {r.doesntSay}</p>
+      </section>
+    ))}
+  </div>
+</Figure>
+
+<style>
+  .results {
+    display: grid;
+    font-size: 0.9rem;
+    overflow-x: auto;
+  }
+
+  .results__row {
+    display: grid;
+    grid-template-columns: 6.5rem repeat(3, minmax(9rem, 1fr));
+    gap: 0.75rem;
+    padding: 0.55rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .results__row--head {
+    border-top: 0;
+    padding-top: 0;
+    align-items: end;
+  }
+
+  .results__row--head span {
+    display: grid;
+  }
+
+  .results__who {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .results__label {
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .results__row--not span[role="cell"] {
+    color: var(--muted);
+  }
+
+  .results__row--not .results__label,
+  .card__not .results__label {
+    color: var(--accent);
+  }
+
+  .results-cards {
+    display: none;
+    gap: 0.75rem;
+  }
+
+  .card {
+    margin: 0;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .card:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .card p {
+    margin: 0.35rem 0 0 !important;
+  }
+
+  .card .results__label {
+    display: block;
+  }
+
+  .card__not {
+    color: var(--muted);
+  }
+
+  @media (max-width: 560px) {
+    .results {
+      display: none;
+    }
+
+    .results-cards {
+      display: grid;
+    }
+  }
+</style>
