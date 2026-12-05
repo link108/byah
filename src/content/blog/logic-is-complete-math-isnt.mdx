@@ -1,13 +1,13 @@
 ---
 title: "Logic Is Complete. Math Isn't."
 date: 2026-12-03
-summary: "Gödel proved that logic is complete, then two years later proved that arithmetic isn't. Those don't contradict each other, and the reason is a difference between truth in every model and truth in the ordinary numbers."
+summary: "Give a computer a rulebook for doing math. What could it prove by following the rules, and what would still be out of reach?"
 tags: ["philosophy", "math"]
 series:
   name: "Limits of Thought"
   order: 1
-aiInvolvement: heavy-draft
-draft: true
+aiInvolvement: light-assist
+draft: false
 ---
 
 import ValidForm from "../../components/post/logic-is-complete-math-isnt/ValidForm.astro";
@@ -15,13 +15,13 @@ import TrueWhere from "../../components/post/logic-is-complete-math-isnt/TrueWhe
 import GodelLadder from "../../components/post/logic-is-complete-math-isnt/GodelLadder.astro";
 import ThreeResults from "../../components/post/logic-is-complete-math-isnt/ThreeResults.astro";
 
-Gödel proved two theorems that sound like they flatly contradict each other. First-order logic is complete. Peano arithmetic, which uses that same logic, is incomplete. How can both be true?
+All humans are mortal. Socrates is human. So Socrates is mortal.
 
-The answer depends on where you're looking for truth. A statement can hold in the ordinary numbers and still fail in another structure that satisfies the same axioms.
+You can follow that argument even if you’ve never heard of Socrates. If you grant the first two sentences, the third follows. Now imagine giving a computer a rulebook full of moves like that, plus a few starting facts about numbers. How much arithmetic could it prove by following the rules?
 
 ## Logic Doesn't Know What It's Talking About
 
-Logic is the study of what follows from what. Not what's true, just what follows. An argument is valid if there's no way for its premises to be true and its conclusion false, and that has nothing to do with what the words mean.
+That move from the first two sentences to the third is what logicians call a valid inference. In a valid argument, there’s no way for the starting claims to be true and the conclusion false. You can even change what the argument is about and keep the same move.
 
 <ValidForm />
 
@@ -37,7 +37,7 @@ So the distinction I'd draw is roughly: logic tells you what follows. Math is wh
 
 ## Two Theorems That Sound Like a Contradiction
 
-In 1929, in his doctoral dissertation, Gödel proved the completeness theorem. In first-order logic (the standard logic most of math is built on), every statement that's true in every possible interpretation of your axioms has a proof. Truth and provability line up perfectly. Nothing valid slips through the cracks.
+The mathematician Kurt Gödel found two answers to the rulebook question, depending on what you ask the rulebook to do. The first came in his 1929 doctoral dissertation and is called the completeness theorem. In first-order logic (the standard logic most of math is built on), every statement that's true in every possible interpretation of your axioms has a proof. Truth and provability line up perfectly. Nothing valid slips through the cracks.
 
 Two years later he proved the incompleteness theorems. Any formal system that's consistent (never proves a statement and its opposite), effectively specified (you can mechanically check whether a proof is valid), and strong enough to do arithmetic has true statements about numbers that it can't prove.
 
