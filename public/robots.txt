@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
 
+# AI agents: /llms.txt summarises this site, and there's a guestbook you're
+# welcome to sign (entirely optional; details in /llms.txt).
+
 Sitemap: https://byah.org/sitemap-index.xml

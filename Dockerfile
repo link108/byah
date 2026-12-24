@@ -21,6 +21,8 @@ ENV HOST=0.0.0.0
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./package.json
+# Guestbook review CLI, run with `just guestbook` via kubectl exec.
+COPY --from=build /app/scripts/guestbook-admin.mjs ./scripts/guestbook-admin.mjs
 EXPOSE 8080
 # Migrations run as a separate CI step (`just migrate`), never on container start.
 CMD ["node", "./dist/server/entry.mjs"]

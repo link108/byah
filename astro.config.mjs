@@ -3,20 +3,6 @@ import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import node from "@astrojs/node";
 
-// Project subdomains served over the same cloudflared tunnel as byah.org
-// (see homelab/k3s/infra/cloudflared/base/manifest.yaml). Only hostnames
-// that are already linked as "Live" from a project page are listed here —
-// internal tools (ci.byah.org) and duplicate alias hostnames are left out.
-const liveProjectSubdomains = [
-  "https://game-theory.byah.org/",
-  "https://slopyard.byah.org/",
-  "https://bodega-bartender.byah.org/",
-  "https://deckforge.byah.org/",
-  "https://reliquary-works.byah.org/",
-  "https://games.byah.org/",
-  "https://meandering-megan.byah.org/"
-];
-
 export default defineConfig({
   site: "https://byah.org",
   output: "static",
@@ -28,10 +14,14 @@ export default defineConfig({
   adapter: node({ mode: "standalone" }),
   integrations: [
     mdx(),
+    // Project subdomains stay out of the sitemap on purpose: listing them sent
+    // every crawler straight at deckforge's affiliate links. The project pages
+    // still link to them.
     sitemap({
-      customPages: liveProjectSubdomains,
       filter: (page) =>
-        !page.includes("/beernbbq") && !page.includes("/dinner-reservations")
+        !page.includes("/beernbbq") &&
+        !page.includes("/dinner-reservations") &&
+        !page.includes("/llms.txt")
     })
   ]
 });

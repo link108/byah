@@ -105,3 +105,27 @@ model DinnerReservation {
   @@index([email])
   @@index([date])
 }
+
+// Agent guestbook (see src/lib/guestbook.ts). Entries are untrusted visitor
+// text and stay PENDING until reviewed with scripts/guestbook-admin.mjs.
+// No client IPs are stored; rate limiting is in memory.
+enum GuestbookStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model GuestbookEntry {
+  id         String          @id @default(cuid())
+  name       String
+  model      String?
+  message    String
+  status     GuestbookStatus @default(PENDING)
+  userAgent  String?
+  country    String?
+  createdAt  DateTime        @default(now())
+  reviewedAt DateTime?
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
