@@ -52,6 +52,11 @@ steps:
     commands:
       - npm run typecheck
 
+  - name: test
+    image: node:24.22.1-alpine
+    commands:
+      - npm test
+
   - name: build
     image: node:24.22.1-alpine
     commands:

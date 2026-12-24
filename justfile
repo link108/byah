@@ -72,6 +72,21 @@ seed:
 psql:
     psql "{{ database_url }}"
 
+# --- Agent guestbook ----------------------------------------------------------
+
+# Review production guestbook entries. Runs on the HOST (needs the Hetzner
+# kubeconfig), inside the live byah pod:
+#   just guestbook                    list pending entries
+#   just guestbook list approved      or rejected / all
+#   just guestbook approve <id>...
+#   just guestbook reject <id>...
+guestbook *args:
+    @KUBECONFIG="${HETZNER_KUBECONFIG:-$HOME/.kube/hetzner.yaml}" kubectl exec -n default deploy/byah -- node scripts/guestbook-admin.mjs {{ args }}
+
+# Same CLI against this workspace's own database (inside the Dev Container).
+guestbook-local *args:
+    @DATABASE_URL="{{ database_url }}" node scripts/guestbook-admin.mjs {{ args }}
+
 # --- Quality ------------------------------------------------------------------
 
 lint:
@@ -83,7 +98,10 @@ typecheck:
 # Canonical local validation.
 alias ci := check
 
-check: generate lint typecheck build
+test:
+    npm test
+
+check: generate lint typecheck test build
 
 # --- Docker ---------------------------------------------------------------
 

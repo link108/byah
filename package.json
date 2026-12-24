@@ -13,7 +13,8 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "history:generate": "tsx scripts/generate-history.ts"
+    "history:generate": "tsx scripts/generate-history.ts",
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
